@@ -1,0 +1,24 @@
+{
+  "query": "db.trial_loans_plan.find({ userId: 1 }).sort({ createdAt: -1 })",
+  "documents": 10000,
+  "before": {
+    "label": "before index",
+    "winningPlan": "SORT <- COLLSCAN",
+    "nReturned": 10,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 10000,
+    "executionTimeMillis": 2
+  },
+  "after": {
+    "label": "after index",
+    "winningPlan": "FETCH <- IXSCAN(userId_createdAt)",
+    "nReturned": 10,
+    "totalKeysExamined": 10,
+    "totalDocsExamined": 10,
+    "executionTimeMillis": 0
+  },
+  "indexSizes": {
+    "_id_": 4096,
+    "userId_createdAt": 135168
+  }
+}

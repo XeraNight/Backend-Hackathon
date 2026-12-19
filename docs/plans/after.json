@@ -1,0 +1,142 @@
+{
+  "explainVersion": "1",
+  "queryPlanner": {
+    "namespace": "workshop.trial_loans_plan",
+    "parsedQuery": {
+      "userId": {
+        "$eq": 1
+      }
+    },
+    "indexFilterSet": false,
+    "queryHash": "E8CC0AAE",
+    "planCacheShapeHash": "E8CC0AAE",
+    "planCacheKey": "501DB1ED",
+    "optimizationTimeMillis": 0,
+    "maxIndexedOrSolutionsReached": false,
+    "maxIndexedAndSolutionsReached": false,
+    "maxScansToExplodeReached": false,
+    "prunedSimilarIndexes": false,
+    "winningPlan": {
+      "isCached": false,
+      "stage": "FETCH",
+      "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+          "userId": 1,
+          "createdAt": -1
+        },
+        "indexName": "userId_createdAt",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "userId": [],
+          "createdAt": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "userId": [
+            "[1, 1]"
+          ],
+          "createdAt": [
+            "[MaxKey, MinKey]"
+          ]
+        }
+      }
+    },
+    "rejectedPlans": []
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 10,
+    "executionTimeMillis": 0,
+    "totalKeysExamined": 10,
+    "totalDocsExamined": 10,
+    "executionStages": {
+      "isCached": false,
+      "stage": "FETCH",
+      "nReturned": 10,
+      "executionTimeMillisEstimate": 0,
+      "works": 11,
+      "advanced": 10,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "docsExamined": 10,
+      "alreadyHasObj": 0,
+      "inputStage": {
+        "stage": "IXSCAN",
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 0,
+        "works": 11,
+        "advanced": 10,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "keyPattern": {
+          "userId": 1,
+          "createdAt": -1
+        },
+        "indexName": "userId_createdAt",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "userId": [],
+          "createdAt": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "userId": [
+            "[1, 1]"
+          ],
+          "createdAt": [
+            "[MaxKey, MinKey]"
+          ]
+        },
+        "keysExamined": 10,
+        "seeks": 1,
+        "dupsTested": 0,
+        "dupsDropped": 0
+      }
+    }
+  },
+  "queryShapeHash": "4DCF6C2EB534BF30719356635326B1356834662EB5AFFD29468BCA67A7C4FE69",
+  "command": {
+    "find": "trial_loans_plan",
+    "filter": {
+      "userId": 1
+    },
+    "sort": {
+      "createdAt": -1
+    },
+    "$db": "workshop"
+  },
+  "serverInfo": {
+    "host": "649057e6b371",
+    "port": 27017,
+    "version": "8.0.40",
+    "gitVersion": "64a02417d09c0fed482bc8ac72ac57125884961e"
+  },
+  "serverParameters": {
+    "internalQueryFacetBufferSizeBytes": 104857600,
+    "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+    "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+    "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+    "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+    "internalQueryProhibitBlockingMergeOnMongoS": 0,
+    "internalQueryMaxAddToSetBytes": 104857600,
+    "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+    "internalQueryFrameworkControl": "trySbeRestricted",
+    "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+  },
+  "ok": 1
+}
