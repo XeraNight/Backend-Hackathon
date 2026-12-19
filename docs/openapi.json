@@ -1,0 +1,432 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Equipment lending – trial API",
+    "version": "1.0.0",
+    "description": "Users and items live in PostgreSQL, loans in MongoDB. One loan = one unit of an item. Run `npm run init` to reset demo data. No authentication in this trial: the client sends the `userId`."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "tags": [
+    {
+      "name": "System",
+      "description": "Service status"
+    },
+    {
+      "name": "Items",
+      "description": "Equipment catalog (PostgreSQL)"
+    },
+    {
+      "name": "Loans",
+      "description": "Loans of single units (MongoDB)"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": [
+          "System"
+        ],
+        "summary": "Check both databases",
+        "responses": {
+          "200": {
+            "description": "Both databases are up",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "status": "ok",
+                  "postgres": "up",
+                  "mongo": "up"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A database is down",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "status": "degraded",
+                  "postgres": "up",
+                  "mongo": "down"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items": {
+      "get": {
+        "operationId": "listItems",
+        "tags": [
+          "Items"
+        ],
+        "summary": "List items with availability",
+        "description": "`available = total − active loans`, never below zero.",
+        "responses": {
+          "200": {
+            "description": "All items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Item"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "name": "Projector",
+                    "total": 1,
+                    "available": 1
+                  },
+                  {
+                    "id": 2,
+                    "name": "Laptop",
+                    "total": 3,
+                    "available": 3
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/loans": {
+      "post": {
+        "operationId": "createLoan",
+        "tags": [
+          "Loans"
+        ],
+        "summary": "Borrow one unit of an item",
+        "description": "The server checks that the user and the item exist and reserves one unit atomically. The server sets `id` and `createdAt`; any other field in the body is rejected.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLoan"
+              },
+              "example": {
+                "userId": 1,
+                "itemId": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Loan created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Loan"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "404": {
+            "description": "User or item does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "user": {
+                    "value": {
+                      "error": {
+                        "code": "USER_NOT_FOUND",
+                        "message": "User 99 does not exist"
+                      }
+                    }
+                  },
+                  "item": {
+                    "value": {
+                      "error": {
+                        "code": "ITEM_NOT_FOUND",
+                        "message": "Item 99 does not exist"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No unit of the item is available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "ITEM_UNAVAILABLE",
+                    "message": "Item 1 has no available units"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/loans": {
+      "get": {
+        "operationId": "listUserLoans",
+        "tags": [
+          "Loans"
+        ],
+        "summary": "List a user's loans, newest first",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            },
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The user's loans",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Loan"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "404": {
+            "description": "User does not exist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "code": "USER_NOT_FOUND",
+                    "message": "User 99 does not exist"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "required": [
+          "status",
+          "postgres",
+          "mongo"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded"
+            ]
+          },
+          "postgres": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          },
+          "mongo": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        }
+      },
+      "Item": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "total",
+          "available"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "example": "Projector"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1
+          },
+          "available": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 1
+          }
+        }
+      },
+      "CreateLoan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "userId",
+          "itemId"
+        ],
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "itemId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        }
+      },
+      "Loan": {
+        "type": "object",
+        "required": [
+          "id",
+          "userId",
+          "itemId",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "MongoDB ObjectId",
+            "example": "6b2642ae3dbca7c1e11d9cee"
+          },
+          "userId": {
+            "type": "integer",
+            "example": 1
+          },
+          "itemId": {
+            "type": "integer",
+            "example": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-19T08:39:10.621Z"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "VALIDATION_ERROR",
+                  "USER_NOT_FOUND",
+                  "ITEM_NOT_FOUND",
+                  "ITEM_UNAVAILABLE",
+                  "ROUTE_NOT_FOUND",
+                  "INTERNAL_ERROR"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "ValidationError": {
+        "description": "Invalid input",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "example": {
+              "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Request is invalid",
+                "details": [
+                  {
+                    "path": "userId",
+                    "message": "Invalid input: expected number, received string"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
