@@ -1,0 +1,23 @@
+{
+  "name": "equipment-lending-trial",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trial assignment: equipment lending backend (Node.js, PostgreSQL, MongoDB)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --test",
+    "init": "node --env-file-if-exists=.env scripts/init.js",
+    "explain": "node --env-file-if-exists=.env scripts/explain.js",
+    "concurrency": "node --env-file-if-exists=.env scripts/concurrency.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongodb": "^7.10.1",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  }
+}
