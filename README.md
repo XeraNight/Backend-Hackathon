@@ -59,6 +59,8 @@ Database rules: `name` 1–120 characters and not only spaces, `total > 0` (CHEC
 
 ## API
 
+Interactive documentation (Swagger UI): **http://localhost:3000/docs** after `npm start`. "Try it out" sends real requests to the running API. The OpenAPI 3.0 file is [`docs/openapi.json`](docs/openapi.json), also served at `/openapi.json` (import it into Postman or Insomnia).
+
 Every error has the same shape: `{ "error": { "code", "message", "details"? } }`.
 
 | Method and path | Success | Errors |
@@ -96,7 +98,7 @@ curl -s -i -H 'content-type: application/json' -d '{"userId":99,"itemId":2}' loc
 
 ```
 HTTP request
-  → src/http/        Express routes, Zod schemas (shape of input), error → status mapping
+  → src/http/        Express routes, Zod schemas (shape of input), error → status mapping, Swagger UI
   → src/app/         loanService: business rules (user and item exist, availability)
   → src/data/        repositories: parameterized SQL (pg) and MongoDB driver
 ```
